@@ -1,6 +1,3 @@
--- FieldOps Initial Relational Schema
--- Multi-tenant business operations & work order management
-
 CREATE TABLE organisations (
     id UUID PRIMARY KEY,
     name VARCHAR(120) NOT NULL,

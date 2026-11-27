@@ -2,7 +2,7 @@
 
 ## System Architecture
 
-FieldOps is structured as a **modular monolith** with strict server-side multi-tenant isolation.
+FieldOps is structured with clear domain modules and strict server-side multi-tenant isolation.
 
 ```mermaid
 flowchart LR

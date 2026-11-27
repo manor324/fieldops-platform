@@ -89,7 +89,6 @@ class TenantIsolationIntegrationTest extends AbstractIntegrationTest {
                                 """))
                 .andExpect(status().isNotFound());
 
-        // Cross-tenant assignment: Acme admin cannot assign an Acme work order to a Northstar member
         mockMvc.perform(post("/api/work-orders/" + ACME_WORK_ORDER_ID + "/assign")
                         .with(csrf())
                         .session(acmeAdmin)
@@ -99,7 +98,6 @@ class TenantIsolationIntegrationTest extends AbstractIntegrationTest {
                                 """.formatted(NORTHSTAR_STAFF_MEMBERSHIP_ID)))
                 .andExpect(status().isNotFound());
 
-        // Cross-tenant category and member tampering
         mockMvc.perform(delete("/api/categories/" + ACME_CATEGORY_ID)
                         .with(csrf())
                         .session(northstarAdmin))

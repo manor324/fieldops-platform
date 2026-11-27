@@ -45,7 +45,6 @@ class WorkOrderWorkflowIntegrationTest extends AbstractIntegrationTest {
         MockHttpSession managerSession = loginAs("manager@acme.test");
         MockHttpSession staffSession = loginAs("staff@acme.test");
 
-        // 1. Validation failure on empty payload
         mockMvc.perform(post("/api/work-orders")
                         .with(csrf())
                         .session(adminSession)
@@ -56,7 +55,6 @@ class WorkOrderWorkflowIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors").isArray());
 
-        // 2. Admin creates an OPEN work order
         MvcResult createResult = mockMvc.perform(post("/api/work-orders")
                         .with(csrf())
                         .session(adminSession)
@@ -77,7 +75,6 @@ class WorkOrderWorkflowIntegrationTest extends AbstractIntegrationTest {
         JsonNode created = objectMapper.readTree(createResult.getResponse().getContentAsString());
         String workOrderId = created.get("id").asText();
 
-        // 3. Invalid jump OPEN -> COMPLETED is rejected
         mockMvc.perform(post("/api/work-orders/" + workOrderId + "/transition")
                         .with(csrf())
                         .session(managerSession)
@@ -87,7 +84,6 @@ class WorkOrderWorkflowIntegrationTest extends AbstractIntegrationTest {
                                 """))
                 .andExpect(status().isBadRequest());
 
-        // 4. Manager assigns to Samira (staff@acme.test) -> automatically moves to ASSIGNED
         mockMvc.perform(post("/api/work-orders/" + workOrderId + "/assign")
                         .with(csrf())
                         .session(managerSession)
@@ -99,7 +95,6 @@ class WorkOrderWorkflowIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.status").value("ASSIGNED"))
                 .andExpect(jsonPath("$.assignedToMembershipId").value(ACME_STAFF_MEMBERSHIP_ID));
 
-        // 5. Staff transitions ASSIGNED -> IN_PROGRESS -> COMPLETED and adds a comment
         mockMvc.perform(post("/api/work-orders/" + workOrderId + "/transition")
                         .with(csrf())
                         .session(staffSession)
@@ -130,7 +125,6 @@ class WorkOrderWorkflowIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("COMPLETED"));
 
-        // 6. Audit history contains all 5 events
         MvcResult activitiesResult = mockMvc.perform(get("/api/work-orders/" + workOrderId + "/activities")
                         .session(adminSession))
                 .andExpect(status().isOk())
@@ -138,7 +132,6 @@ class WorkOrderWorkflowIntegrationTest extends AbstractIntegrationTest {
         JsonNode activities = objectMapper.readTree(activitiesResult.getResponse().getContentAsString());
         assertThat(activities.size()).isEqualTo(5);
 
-        // 7. Dashboard summary reflects database counts
         mockMvc.perform(get("/api/dashboard/summary").session(managerSession))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalWorkOrders").isNumber())

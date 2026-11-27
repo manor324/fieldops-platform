@@ -101,7 +101,6 @@ export function WorkOrderListPage() {
         )}
       </div>
 
-      {/* Filters */}
       <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <form
@@ -225,7 +224,6 @@ export function WorkOrderListPage() {
 
       {data && data.items.length > 0 && (
         <>
-          {/* Desktop table */}
           <div className="hidden overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm md:block">
             <table className="min-w-full divide-y divide-slate-200 text-sm">
               <thead className="bg-slate-50 text-left text-xs font-medium uppercase tracking-wider text-slate-500">
@@ -267,7 +265,6 @@ export function WorkOrderListPage() {
             </table>
           </div>
 
-          {/* Mobile card list */}
           <div className="space-y-3 md:hidden">
             {data.items.map((wo) => (
               <Link
@@ -292,7 +289,6 @@ export function WorkOrderListPage() {
             ))}
           </div>
 
-          {/* Pagination */}
           <div className="flex items-center justify-between">
             <button
               type="button"

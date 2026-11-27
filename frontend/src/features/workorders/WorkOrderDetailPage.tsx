@@ -190,7 +190,6 @@ export function WorkOrderDetailPage() {
       {feedback && <AlertBanner variant={feedback.variant} message={feedback.message} />}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Left 2 columns: Description, Comments, Activity */}
         <div className="space-y-6 lg:col-span-2">
           <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
             <h2 className="text-sm font-semibold text-slate-900">Description</h2>
@@ -262,7 +261,6 @@ export function WorkOrderDetailPage() {
           </section>
         </div>
 
-        {/* Right column: Details, Assignment, Workflow Transitions */}
         <div className="space-y-6">
           <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm space-y-3 text-sm">
             <h2 className="font-semibold text-slate-900">Details</h2>

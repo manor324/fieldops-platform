@@ -220,7 +220,6 @@ export function OrganisationSettingsPage() {
         </div>
       </form>
 
-      {/* Categories */}
       <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm space-y-4">
         <h2 className="text-sm font-semibold text-slate-900">Work Order Categories</h2>
 
@@ -280,7 +279,6 @@ export function OrganisationSettingsPage() {
         </ul>
       </section>
 
-      {/* Audit History */}
       <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
         <h2 className="text-sm font-semibold text-slate-900">Organisation Audit Log</h2>
         <ul className="mt-3 divide-y divide-slate-100 text-sm">
