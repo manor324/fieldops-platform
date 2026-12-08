@@ -36,6 +36,49 @@ class AuthAndRbacIntegrationTest extends AbstractIntegrationTest {
         mockMvc.perform(get("/api/auth/me")).andExpect(status().isUnauthorized());
         mockMvc.perform(get("/api/work-orders")).andExpect(status().isUnauthorized());
         mockMvc.perform(get("/api/organisations/current")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/dashboard/summary")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/categories")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/audit")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/profile")).andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/api/work-orders")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void invalidPayloadsReturn400WithValidationErrors() throws Exception {
+        MockHttpSession adminSession = loginAs("admin@acme.test", "Password123!");
+
+        mockMvc.perform(post("/api/auth/login")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"not-an-email","password":""}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors").isArray());
+
+        mockMvc.perform(post("/api/categories")
+                        .with(csrf())
+                        .session(adminSession)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name":""}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("name"));
+
+        mockMvc.perform(post("/api/organisations/current/members")
+                        .with(csrf())
+                        .session(adminSession)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"fullName":"","email":"bad","password":"short","role":null}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors").isArray());
     }
 
     @Test
@@ -89,6 +132,20 @@ class AuthAndRbacIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(status().isForbidden());
 
         mockMvc.perform(get("/api/audit").session(staffSession))
+                .andExpect(status().isForbidden());
+
+        // Staff cannot access work order assigned to another staff member (d1000004 belongs to staff2)
+        mockMvc.perform(get("/api/work-orders/d1000004-0000-0000-0000-000000000004").session(staffSession))
+                .andExpect(status().isForbidden());
+
+        // Staff cannot cancel their own in-progress work order (d1000003 belongs to staff)
+        mockMvc.perform(post("/api/work-orders/d1000003-0000-0000-0000-000000000003/transition")
+                        .with(csrf())
+                        .session(staffSession)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"targetStatus":"CANCELLED"}
+                                """))
                 .andExpect(status().isForbidden());
     }
 

@@ -12,6 +12,7 @@ import java.util.Set;
 @Component
 public class WorkOrderTransitionPolicy {
 
+    // 6-state lifecycle graph: COMPLETED and CANCELLED are terminal states
     private static final Map<WorkOrderStatus, Set<WorkOrderStatus>> ALLOWED_TRANSITIONS = Map.of(
             WorkOrderStatus.OPEN, Set.of(WorkOrderStatus.ASSIGNED, WorkOrderStatus.CANCELLED),
             WorkOrderStatus.ASSIGNED, Set.of(WorkOrderStatus.IN_PROGRESS, WorkOrderStatus.OPEN, WorkOrderStatus.CANCELLED),

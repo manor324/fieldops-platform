@@ -49,12 +49,16 @@ public final class WorkOrderDtos {
             @Size(max = 200, message = "Location must be at most 200 characters")
             String location,
 
-            LocalDate dueDate
+            LocalDate dueDate,
+
+            Long version
     ) {}
 
     public record AssignWorkOrderRequest(
             @NotNull(message = "Assignee membership ID is required")
-            UUID assigneeMembershipId
+            UUID assigneeMembershipId,
+
+            Long version
     ) {}
 
     public record TransitionWorkOrderRequest(
@@ -62,7 +66,9 @@ public final class WorkOrderDtos {
             WorkOrderStatus targetStatus,
 
             @Size(max = 500, message = "Note must be at most 500 characters")
-            String note
+            String note,
+
+            Long version
     ) {}
 
     public record CreateCommentRequest(

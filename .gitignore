@@ -1,6 +1,7 @@
 # Environment
 .env
 .env.local
+backups/
 
 # Backend
 backend/target/

@@ -123,6 +123,32 @@ class TenantIsolationIntegrationTest extends AbstractIntegrationTest {
                         .queryParam("organisationId", "11111111-1111-1111-1111-111111111111"))
                 .andExpect(status().isNotFound());
 
+        // Body-injected organisation_id / organisationId cannot create a work order under Acme or use Acme's category
+        mockMvc.perform(post("/api/work-orders")
+                        .with(csrf())
+                        .session(northstarAdmin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "organisationId": "11111111-1111-1111-1111-111111111111",
+                                  "organisation_id": "11111111-1111-1111-1111-111111111111",
+                                  "title": "Cross-Tenant Injection",
+                                  "description": "Should be rejected",
+                                  "categoryId": "%s",
+                                  "location": "Unknown"
+                                }
+                                """.formatted(ACME_CATEGORY_ID)))
+                .andExpect(status().isNotFound());
+
+        // Northstar admin listing endpoints must never leak Acme data
+        mockMvc.perform(get("/api/categories").session(northstarAdmin))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].id", everyItem(not(ACME_CATEGORY_ID))));
+
+        mockMvc.perform(get("/api/organisations/current/members").session(northstarAdmin))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].membershipId", everyItem(not(ACME_STAFF_MEMBERSHIP_ID))));
+
         mockMvc.perform(get("/api/work-orders/" + NORTHSTAR_WORK_ORDER_ID).session(northstarAdmin))
                 .andExpect(status().isOk());
     }

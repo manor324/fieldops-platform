@@ -29,7 +29,7 @@ import java.util.List;
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    @Value("${fieldops.cors.allowed-origins:http://localhost:5173}")
+    @Value("${fieldops.cors.allowed-origins:}")
     private String allowedOrigins;
 
     @Bean

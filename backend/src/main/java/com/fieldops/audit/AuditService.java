@@ -5,6 +5,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fieldops.organisation.Membership;
 import com.fieldops.organisation.Organisation;
 import com.fieldops.workorder.WorkOrder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,6 +18,8 @@ import java.util.UUID;
 
 @Service
 public class AuditService {
+
+    private static final Logger log = LoggerFactory.getLogger(AuditService.class);
 
     private final AuditRepository auditRepository;
     private final ObjectMapper objectMapper;
@@ -69,7 +73,8 @@ public class AuditService {
         if (details != null && !details.isEmpty()) {
             try {
                 event.setDetailsJson(objectMapper.writeValueAsString(details));
-            } catch (JsonProcessingException ignored) {
+            } catch (JsonProcessingException e) {
+                log.warn("Failed to serialize audit details for {}: {}", actionType, e.getMessage());
                 event.setDetailsJson(null);
             }
         }

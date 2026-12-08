@@ -14,6 +14,6 @@ public class OpenApiConfig {
                 .info(new Info()
                         .title("FieldOps API")
                         .version("0.1.0")
-                        .description("Multi-Tenant Business Operations and Work Order Management Platform API"));
+                        .description("Multi-tenant work order management API"));
     }
 }

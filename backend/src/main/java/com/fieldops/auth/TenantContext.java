@@ -11,6 +11,7 @@ import java.util.UUID;
 @Component
 public class TenantContext {
 
+    // Tenant identity is always derived from the authenticated session's Membership, never from request parameters.
     public AuthenticatedMember requireCurrentMember() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !(authentication.getPrincipal() instanceof AuthenticatedMember member)) {

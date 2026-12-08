@@ -19,6 +19,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -161,6 +162,11 @@ public class WorkOrderService {
         WorkOrder wo = workOrderRepository.findByIdAndOrganisationId(workOrderId, orgId)
                 .orElseThrow(() -> new ResourceNotFoundException("Work order not found."));
 
+        // Enforce optimistic lock check when caller provides its observed entity version
+        if (request.version() != null && !request.version().equals(wo.getVersion())) {
+            throw new ObjectOptimisticLockingFailureException(WorkOrder.class, wo.getId());
+        }
+
         if (wo.getStatus() == WorkOrderStatus.COMPLETED || wo.getStatus() == WorkOrderStatus.CANCELLED) {
             throw new BadRequestException("Cannot edit a closed or cancelled work order.");
         }
@@ -242,6 +248,11 @@ public class WorkOrderService {
         WorkOrder wo = workOrderRepository.findByIdAndOrganisationId(workOrderId, orgId)
                 .orElseThrow(() -> new ResourceNotFoundException("Work order not found."));
 
+        // Enforce optimistic lock check when caller provides its observed entity version
+        if (request.version() != null && !request.version().equals(wo.getVersion())) {
+            throw new ObjectOptimisticLockingFailureException(WorkOrder.class, wo.getId());
+        }
+
         if (wo.getStatus() == WorkOrderStatus.COMPLETED || wo.getStatus() == WorkOrderStatus.CANCELLED) {
             throw new BadRequestException("Cannot assign a completed or cancelled work order.");
         }
@@ -284,6 +295,9 @@ public class WorkOrderService {
         UUID orgId = current.getOrganisationId();
 
         WorkOrder wo = loadAndAuthorizeRead(workOrderId, current);
+        if (request.version() != null && !request.version().equals(wo.getVersion())) {
+            throw new ObjectOptimisticLockingFailureException(WorkOrder.class, wo.getId());
+        }
         WorkOrderStatus previousStatus = wo.getStatus();
         WorkOrderStatus targetStatus = request.targetStatus();
 
