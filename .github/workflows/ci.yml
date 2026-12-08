@@ -10,6 +10,20 @@ jobs:
   backend:
     name: Backend Build & Test
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: fieldops_test
+          POSTGRES_USER: fieldops
+          POSTGRES_PASSWORD: fieldops_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U fieldops -d fieldops_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -19,6 +33,10 @@ jobs:
           cache: maven
       - name: Run Maven tests
         working-directory: backend
+        env:
+          TEST_DB_URL: jdbc:postgresql://localhost:5432/fieldops_test
+          TEST_DB_USER: fieldops
+          TEST_DB_PASSWORD: fieldops_test
         run: mvn -B test
 
   frontend:
